@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MerchantSnd | سند التاجر</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #000000;
+            --card-bg: #0a0a0a;
+            --card-border: #1f1f1f;
+            --accent: #00e5a0;
+            --accent-glow: rgba(0,229,160,0.15);
+            --text-main: #edeeef;
+            --text-secondary: #8a8f98;
+        }
+        [data-theme="light"] {
+            --bg: #ffffff;
+            --card-bg: #f5f5f5;
+            --card-border: #e0e0e0;
+            --accent: #00b37e;
+            --accent-glow: rgba(0,179,126,0.15);
+            --text-main: #0a0a0a;
+            --text-secondary: #555560;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Cairo',sans-serif; }
+        body { background:var(--bg); color:var(--text-main); line-height:1.6; -webkit-font-smoothing:antialiased; transition:background .3s,color .3s; overflow-x:hidden; }
+        body::before { content:""; position:fixed; top:0; left:50%; transform:translateX(-50%); width:100%; height:400px; background:radial-gradient(circle at center,rgba(0,229,160,.08) 0%,transparent 70%); z-index:-1; pointer-events:none; }
+
+        nav { display:flex; justify-content:space-between; align-items:center; padding:1.2rem 8%; background:rgba(0,0,0,.8); backdrop-filter:blur(12px); border-bottom:1px solid var(--card-border); position:sticky; top:0; z-index:100; transition:background .3s; }
+        [data-theme="light"] nav { background:rgba(255,255,255,.9); }
+        .logo { font-weight:800; font-size:1.15rem; color:var(--text-main); display:flex; align-items:center; gap:10px; cursor:pointer; background:none; border:none; }
+        .logo::before { content:""; width:10px; height:10px; background:var(--accent); border-radius:2px; flex-shrink:0; }
+        .nav-links a { color:var(--text-secondary); text-decoration:none; margin-right:24px; font-size:.88rem; font-weight:600; transition:color .2s; }
+        .nav-links a:hover { color:var(--text-main); }
+        .nav-controls { display:flex; align-items:center; gap:8px; }
+        .theme-btn { background:var(--card-bg); border:1px solid var(--card-border); color:var(--text-secondary); width:36px; height:36px; border-radius:8px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .2s; }
+        .theme-btn:hover { border-color:var(--accent); color:var(--accent); }
+        .lang-toggle { display:flex; background:var(--card-bg); border:1px solid var(--card-border); border-radius:8px; overflow:hidden; }
+        .lang-btn { padding:6px 14px; font-size:.78rem; font-weight:700; cursor:pointer; border:none; background:transparent; color:var(--text-secondary); font-family:'Cairo',sans-serif; transition:all .2s; }
+        .lang-btn.active { background:var(--accent); color:#000; }
+        .lang-btn:not(.active):hover { color:var(--text-main); }
+
+        .btn { padding:12px 24px; border-radius:6px; font-weight:600; transition:all .2s; cursor:pointer; text-decoration:none; display:inline-block; font-size:.9rem; font-family:'Cairo',sans-serif; border:none; }
+        .btn-primary { background:var(--text-main); color:var(--bg); }
+        .btn-primary:hover { background:var(--accent); color:#000; box-shadow:0 0 20px var(--accent-glow); }
+        .btn-outline { border:1px solid var(--card-border); color:var(--text-main); background:transparent; margin-right:12px; }
+        .btn-outline:hover { background:var(--card-bg); border-color:var(--text-secondary); }
+
+        .hero { padding:110px 8% 70px; text-align:center; }
+        .hero h1 { font-size:clamp(2.5rem,5vw,4rem); font-weight:900; letter-spacing:-2px; background:linear-gradient(180deg,var(--text-main) 0%,var(--text-secondary) 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:24px; line-height:1.15; }
+        .hero p { color:var(--text-secondary); font-size:1.1rem; max-width:580px; margin:0 auto 40px; }
+        .hero-btns { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+
+        .section { padding:50px 8%; }
+        .section-title { font-size:1.7rem; font-weight:900; margin-bottom:28px; letter-spacing:-.5px; }
+
+        .categories-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:12px; }
+        .cat-card { background:var(--card-bg); border:1px solid var(--card-border); padding:22px 14px; border-radius:8px; text-align:center; transition:all .2s; font-size:.88rem; color:var(--text-secondary); cursor:pointer; }
+        .cat-card svg { width:22px; height:22px; margin-bottom:10px; display:block; margin-left:auto; margin-right:auto; stroke:var(--text-secondary); transition:stroke .2s; }
+        .cat-card:hover, .cat-card.active { border-color:var(--accent); color:var(--accent); transform:translateY(-2px); }
+        .cat-card:hover svg, .cat-card.active svg { stroke:var(--accent); }
+
+        .tools-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:20px; }
+        .tool-card { background:var(--card-bg); border:1px solid var(--card-border); border-radius:12px; padding:28px; transition:all .3s; cursor:pointer; }
+        .tool-card:hover { border-color:rgba(0,229,160,.4); background-color:rgba(255,255,255,.02); }
+        .tool-card.hidden { display:none; }
+        .tool-tag { font-size:.68rem; text-transform:uppercase; letter-spacing:1px; color:var(--accent); font-weight:700; margin-bottom:12px; display:inline-block; }
+        .tool-card h3 { font-size:1.35rem; margin-bottom:10px; font-weight:700; }
+        .tool-card > p { color:var(--text-secondary); font-size:.88rem; margin-bottom:16px; min-height:40px; }
+        .free-trial-badge { display:flex; align-items:center; gap:6px; font-size:.72rem; color:var(--accent); font-weight:600; margin-bottom:16px; }
+        .free-trial-badge svg { width:13px; height:13px; stroke:var(--accent); flex-shrink:0; }
+        .tool-footer { display:flex; justify-content:space-between; align-items:center; padding-top:16px; border-top:1px solid var(--card-border); }
+        .tool-price { font-size:.82rem; color:var(--text-secondary); }
+
+        #detail-page { display:none; padding:40px 8% 100px; }
+        .back-btn { color:var(--text-secondary); cursor:pointer; margin-bottom:36px; display:inline-flex; align-items:center; gap:8px; font-size:.88rem; font-weight:600; padding:8px 14px; border:1px solid var(--card-border); border-radius:6px; background:none; font-family:'Cairo',sans-serif; transition:all .2s; }
+        .back-btn:hover { border-color:var(--text-secondary); color:var(--text-main); }
+
+        .detail-category { font-size:.72rem; text-transform:uppercase; letter-spacing:1.5px; color:var(--accent); font-weight:700; margin-bottom:16px; display:block; }
+        .detail-title { font-size:clamp(2rem,4vw,3rem); font-weight:900; letter-spacing:-1px; margin-bottom:8px; }
+        .detail-tagline { font-size:1.3rem; font-weight:700; margin-bottom:10px; }
+        .detail-intro { color:var(--text-secondary); font-size:1rem; max-width:620px; line-height:1.8; margin-bottom:40px; }
+        .detail-section-title { font-size:1.2rem; font-weight:800; margin-bottom:16px; margin-top:8px; }
+
+        .prob-sol-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:44px; }
+        .prob-box, .sol-box { border:1px solid var(--card-border); border-radius:10px; padding:24px; }
+        .prob-box { border-right:3px solid #ef4444; }
+        .sol-box { border-right:3px solid var(--accent); }
+        .prob-box h3 { color:#ef4444; margin-bottom:10px; font-size:.95rem; font-weight:700; }
+        .sol-box h3 { color:var(--accent); margin-bottom:10px; font-size:.95rem; font-weight:700; }
+        .prob-box p, .sol-box p { color:var(--text-secondary); font-size:.88rem; line-height:1.7; }
+
+        .for-who { background:var(--card-bg); border:1px solid var(--card-border); border-radius:10px; padding:24px 28px; margin-bottom:44px; }
+        .who-list { display:flex; flex-direction:column; gap:10px; margin-top:4px; }
+        .who-item { display:flex; align-items:flex-start; gap:10px; font-size:.9rem; }
+        .who-item.yes { color:var(--text-main); }
+        .who-item.no { color:var(--text-secondary); }
+        .who-icon { width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.65rem; font-weight:900; flex-shrink:0; margin-top:2px; }
+        .yes .who-icon { background:rgba(0,229,160,.15); color:var(--accent); }
+        .no .who-icon { background:rgba(239,68,68,.12); color:#ef4444; }
+
+        .steps-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px; margin-bottom:44px; }
+        .step-card { background:var(--card-bg); border:1px solid var(--card-border); border-radius:10px; padding:18px; }
+        .step-num { font-size:1.8rem; font-weight:900; color:var(--accent); opacity:.2; margin-bottom:6px; }
+        .step-card h4 { font-size:.9rem; font-weight:700; margin-bottom:4px; }
+        .step-card p { font-size:.82rem; color:var(--text-secondary); line-height:1.6; }
+
+        .pricing { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:50px; }
+        .price-card { background:var(--card-bg); border:1px solid var(--card-border); border-radius:10px; padding:26px; text-align:center; position:relative; }
+        .price-card.popular { border-color:var(--accent); }
+        .popular-badge { position:absolute; top:-13px; left:50%; transform:translateX(-50%); background:var(--accent); color:#000; font-size:.7rem; font-weight:700; padding:4px 14px; border-radius:20px; white-space:nowrap; }
+        .price-card h3 { font-size:.9rem; color:var(--text-secondary); margin-bottom:12px; font-weight:600; }
+        .price-card h2 { font-size:1.9rem; font-weight:900; margin-bottom:8px; }
+        .price-card p { font-size:.8rem; color:var(--text-secondary); }
+
+        .cta-box { background:var(--card-bg); border:1px solid var(--card-border); border-radius:14px; padding:44px; text-align:center; }
+        .cta-box h2 { font-size:1.6rem; font-weight:900; margin-bottom:10px; }
+        .cta-box p { color:var(--text-secondary); margin-bottom:24px; font-size:.95rem; }
+        .btn-large { padding:15px 44px; font-size:1.05rem; border-radius:8px; }
+        .cta-note { font-size:.78rem; color:var(--text-secondary); margin-top:10px; display:flex; align-items:center; justify-content:center; gap:6px; }
+        .cta-note svg { width:13px; height:13px; stroke:var(--accent); }
+        .platform-badges { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+        .platform-badges-label { font-size:.72rem; color:var(--text-secondary); }
+        .platform-badge { background:var(--card-bg); border:1px solid var(--card-border); border-radius:6px; padding:4px 10px; font-size:.72rem; font-weight:700; color:var(--text-secondary); transition:all .2s; }
+        .platform-badge:hover { border-color:var(--accent); color:var(--accent); }
+
+        @media (max-width:768px) {
+            nav { padding:1rem 5%; }
+            .nav-links { display:none; }
+            .section { padding:36px 5%; }
+            .hero { padding:80px 5% 50px; }
+            .prob-sol-grid, .pricing { grid-template-columns:1fr; }
+            #detail-page { padding:28px 5% 70px; }
+            .hero-btns { flex-direction:column; align-items:center; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <button class="logo" onclick="showHome()">MerchantSnd</button>
+    <div class="nav-links">
+        <a href="#categories" data-ar="الفئات" data-en="Categories">الفئات</a>
+        <a href="#tools" data-ar="الأدوات" data-en="Tools">الأدوات</a>
+        <a href="#" data-ar="مدونة النمو" data-en="Blog">مدونة النمو</a>
+    </div>
+    <div class="nav-controls">
+        <button class="theme-btn" onclick="toggleTheme()" id="theme-btn">
+            <svg id="theme-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+        </button>
+        <div class="lang-toggle">
+            <button class="lang-btn active" id="btn-ar" onclick="setLang('ar')">AR</button>
+            <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+        </div>
+    </div>
+</nav>
+
+<main id="home-page">
+    <section class="hero">
+        <h1 data-ar="ضاعف مبيعات متجرك" data-en="Multiply Your Store Sales">ضاعف مبيعات متجرك</h1>
+        <p data-ar="دليلك الأول لأقوى أدوات الذكاء الاصطناعي لتوفير وقتك وزيادة أرباح تجارتك الإلكترونية." data-en="Your premier guide to the best AI tools to save your time and boost your e-commerce profits.">دليلك الأول لأقوى أدوات الذكاء الاصطناعي لتوفير وقتك وزيادة أرباح تجارتك الإلكترونية.</p>
+        <div class="hero-btns">
+            <a href="#tools" class="btn btn-primary" data-ar="استكشف الأدوات" data-en="Explore Tools">استكشف الأدوات</a>
+            <a href="#categories" class="btn btn-outline" data-ar="تصفح الفئات" data-en="Browse Categories">تصفح الفئات</a>
+        </div>
+    </section>
+
+    <section id="categories" class="section">
+        <h2 class="section-title" data-ar="وش تحتاج لمتجرك؟" data-en="What Does Your Store Need?">وش تحتاج لمتجرك؟</h2>
+        <div class="categories-grid">
+            <div class="cat-card" onclick="filterTools('photography')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                <span data-ar="تصوير المنتجات" data-en="Product Photography">تصوير المنتجات</span>
+            </div>
+            <div class="cat-card" onclick="filterTools('writing')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                <span data-ar="كتابة المحتوى" data-en="Content Writing">كتابة المحتوى</span>
+            </div>
+            <div class="cat-card" onclick="filterTools('support')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                <span data-ar="خدمة العملاء" data-en="Customer Service">خدمة العملاء</span>
+            </div>
+            <div class="cat-card" onclick="filterTools('ads')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                <span data-ar="الإعلانات" data-en="Advertising">الإعلانات</span>
+            </div>
+            <div class="cat-card" onclick="filterTools('analytics')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                <span data-ar="التحليل" data-en="Analytics">التحليل</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="tools" class="section">
+        <h2 class="section-title" id="tools-title" data-ar="أدوات مختارة لك" data-en="Curated Tools For You">أدوات مختارة لك</h2>
+        <div class="tools-grid" id="tools-grid"></div>
+    </section>
+</main>
+
+<div id="detail-page">
+    <button class="back-btn" onclick="showHome()">→ <span data-ar="العودة للرئيسية" data-en="Back to Home">العودة للرئيسية</span></button>
+    <div id="detail-content"></div>
+</div>
+
+<script>
+let currentLang = 'ar';
+let isDark = true;
+let activeCategory = null;
+
+const tools = {
+    photoroom: { name:'Photoroom', categoryId:'photography', tag:{ar:'تصوير',en:'Photography'}, trial:{ar:'جرب مجاناً — لا يلزم بطاقة',en:'Try Free — No credit card'}, price:{ar:'مجاني / من $13',en:'Free / From $13'}, category:{ar:'تصوير المنتجات',en:'Product Photography'}, tagline:{ar:'خلّ صور منتجاتك تنافس المتاجر الكبيرة',en:'Make Your Product Photos Compete with Big Stores'}, intro:{ar:'ترفع الصورة، تختار خلفية، وتنزّل النتيجة في 10 ثواني. بدون مصور ولا ستوديو.',en:'Upload, choose a background, download in 10 seconds. No photographer, no studio.'}, problem:{ar:'صور منتجك بالجوال تطلع خلفيتها فوضى والزبون ما يثق.',en:'Phone product photos look messy and customers lose trust.'}, solution:{ar:'Photoroom تشيل الخلفية تلقائياً وتحطلك خلفية احترافية في ثواني.',en:'Photoroom removes the background automatically and adds a professional one in seconds.'}, forWho:{yes:{ar:['صاحب متجر يصور بالجوال','مسوّق يحتاج صور سريعة للإعلانات','ما عندك ميزانية لمصور'],en:['Store owner who photographs with phone','Marketer needing quick ad images','No budget for a photographer']},no:{ar:['مصور محترف عنده ستوديو'],en:['Professional photographer with a studio']}}, steps:[{ar:'ارفع صورة المنتج',en:'Upload product photo',desc:{ar:'أي إضاءة وأي خلفية.',en:'Any lighting, any background.'}},{ar:'شيل الخلفية',en:'Remove background',desc:{ar:'تلقائي في أقل من 5 ثواني.',en:'Automatic in under 5 seconds.'}},{ar:'اختر خلفية جديدة',en:'Choose new background',desc:{ar:'من المكتبة أو اكتب وصف للـ AI.',en:'From library or describe to AI.'}},{ar:'نزّل وارفع لمتجرك',en:'Download and upload',desc:{ar:'جاهز بدقة عالية.',en:'Ready in high resolution.'}}], prices:[{name:{ar:'مجاني',en:'Free'},price:'$0',desc:{ar:'10 صور شهرياً',en:'10 photos/month'}},{name:{ar:'Pro',en:'Pro'},price:'$13',desc:{ar:'غير محدود + AI خلفيات',en:'Unlimited + AI backgrounds'},popular:true},{name:{ar:'Business',en:'Business'},price:'$39',desc:{ar:'فرق عمل + API',en:'Teams + API'}}], cta:{ar:'جرّب Photoroom مجاناً',en:'Try Photoroom Free'}, link:'YOUR_AFFILIATE_LINK_HERE' },
+
+    pebblely: { name:'Pebblely', categoryId:'photography', tag:{ar:'تصوير',en:'Photography'}, trial:{ar:'جرب مجاناً — لا يلزم بطاقة',en:'Try Free — No credit card'}, price:{ar:'مجاني / من $19',en:'Free / From $19'}, category:{ar:'تصوير المنتجات',en:'Product Photography'}, tagline:{ar:'ستوديو تصوير كامل في جوالك',en:'A Full Photography Studio in Your Phone'}, intro:{ar:'Pebblely تولّد خلفيات ستوديو واقعية لمنتجاتك بالذكاء الاصطناعي — فاخرة وتناسب أي نوع منتج.',en:'Pebblely generates realistic studio backgrounds for your products using AI — luxurious and suitable for any product type.'}, problem:{ar:'خلفيات المنتجات الرخيصة تعطي انطباعاً سيئاً وتقلل قيمة منتجك.',en:'Cheap product backgrounds give a bad impression and reduce your product value.'}, solution:{ar:'Pebblely تولّد خلفيات فاخرة بالذكاء الاصطناعي تجعل منتجك يبدو بسعر أعلى.',en:'Pebblely generates luxury AI backgrounds that make your product look more premium.'}, forWho:{yes:{ar:['تجار العطور والمنتجات الفاخرة','متاجر الأزياء والإكسسوارات','من يبيع على Instagram وTikTok'],en:['Perfume and luxury product merchants','Fashion and accessories stores','Those selling on Instagram and TikTok']},no:{ar:['من يحتاج تعديلات معقدة على المنتج نفسه'],en:['Those needing complex edits on the product itself']}}, steps:[{ar:'ارفع صورة منتجك',en:'Upload your product',desc:{ar:'يقبل أي صيغة صور شائعة.',en:'Accepts all common image formats.'}},{ar:'اختر نمط الخلفية',en:'Choose background style',desc:{ar:'من مئات القوالب الجاهزة.',en:'From hundreds of ready templates.'}},{ar:'ولّد الصورة',en:'Generate the image',desc:{ar:'الـ AI يولّد 8 خيارات مختلفة.',en:'AI generates 8 different options.'}},{ar:'نزّل وانشر',en:'Download and publish',desc:{ar:'بدقة عالية جاهزة للنشر.',en:'High resolution ready to publish.'}}], prices:[{name:{ar:'مجاني',en:'Free'},price:'$0',desc:{ar:'40 صورة مجاناً',en:'40 free images'}},{name:{ar:'Basic',en:'Basic'},price:'$19',desc:{ar:'1000 صورة شهرياً',en:'1000 images/month'},popular:true},{name:{ar:'Pro',en:'Pro'},price:'$39',desc:{ar:'غير محدود',en:'Unlimited'}}], cta:{ar:'جرّب Pebblely مجاناً',en:'Try Pebblely Free'}, link:'YOUR_AFFILIATE_LINK_HERE' },
+
+    clippingmagic: { name:'Clipping Magic', categoryId:'photography', tag:{ar:'تصوير',en:'Photography'}, trial:{ar:'جرب مجاناً قبل الدفع',en:'Try before you pay'}, price:{ar:'من $3.99',en:'From $3.99'}, category:{ar:'تصوير المنتجات',en:'Product Photography'}, tagline:{ar:'إزالة الخلفية باحترافية لا تصدق',en:'Background Removal with Incredible Precision'}, intro:{ar:'أدق أداة لإزالة الخلفية — تتعامل مع أصعب الصور كالشعر والمنتجات الشفافة بدقة مذهلة.',en:'The most precise background removal tool — handles the hardest images like hair and transparent products.'}, problem:{ar:'أدوات إزالة الخلفية العادية تفشل مع الشعر والمنتجات الشفافة.',en:'Regular background removal tools fail with hair and transparent products.'}, solution:{ar:'Clipping Magic تتعامل مع أصعب الصور وتعطيك حواف نظيفة 100%.',en:'Clipping Magic handles the hardest images and gives 100% clean edges.'}, forWho:{yes:{ar:['من يصور ملابس ومنتجات الشعر','متاجر المجوهرات والمنتجات الشفافة','من يحتاج دقة عالية جداً'],en:['Those photographing clothing and hair products','Jewelry and transparent product stores','Those needing very high precision']},no:{ar:['من يحتاج كميات كبيرة بسرعة'],en:['Those needing large quantities quickly']}}, steps:[{ar:'ارفع الصورة',en:'Upload the image',desc:{ar:'يقبل JPG وPNG وWebP.',en:'Accepts JPG, PNG, WebP.'}},{ar:'حدد ما تبقيه وما تحذفه',en:'Mark keep and remove',desc:{ar:'بضع ضربات بالفرشاة تكفي.',en:'A few brush strokes are enough.'}},{ar:'الـ AI يكمل العمل',en:'AI completes the work',desc:{ar:'يعالج الحواف الدقيقة تلقائياً.',en:'Processes fine edges automatically.'}},{ar:'حمّل الصورة',en:'Download the image',desc:{ar:'PNG شفاف جاهز للاستخدام.',en:'Transparent PNG ready to use.'}}], prices:[{name:{ar:'أساسي',en:'Basic'},price:'$3.99',desc:{ar:'15 صورة شهرياً',en:'15 images/month'}},{name:{ar:'متوسط',en:'Medium'},price:'$7.99',desc:{ar:'100 صورة شهرياً',en:'100 images/month'},popular:true},{name:{ar:'متقدم',en:'High'},price:'$14.99',desc:{ar:'500 صورة شهرياً',en:'500 images/month'}}], cta:{ar:'جرّب Clipping Magic',en:'Try Clipping Magic'}, link:'YOUR_AFFILIATE_LINK_HERE' },
+
+    jasper: { name:'Jasper', categoryId:'writing', tag:{ar:'كتابة',en:'Writing'}, trial:{ar:'جرب مجاناً — لا يلزم بطاقة',en:'Try Free — No credit card'}, price:{ar:'من $39',en:'From $39'}, category:{ar:'كتابة المحتوى',en:'Content Writing'}, tagline:{ar:'اكتب محتوى متجرك في دقائق لا ساعات',en:'Write Your Store Content in Minutes Not Hours'}, intro:{ar:'Jasper مساعد ذكاء اصطناعي متخصص في الكتابة التسويقية — أوصاف منتجات وإعلانات ومقالات في دقائق.',en:'Jasper is an AI writing assistant specialized in marketing — product descriptions, ads, articles in minutes.'}, problem:{ar:'كتابة أوصاف المنتجات والمحتوى التسويقي يأخذ ساعات مع نتائج غير احترافية.',en:'Writing product descriptions and marketing content takes hours with unprofessional results.'}, solution:{ar:'Jasper يكتب لك محتوى احترافي في دقائق بأسلوب يناسب متجرك وجمهورك.',en:'Jasper writes professional content in minutes in a style that suits your store and audience.'}, forWho:{yes:{ar:['صاحب متجر محتاج أوصاف لعشرات المنتجات','مسوّق يكتب محتوى يومياً','ما عندك وقت للكتابة اليدوية'],en:['Store owner needing descriptions for dozens of products','Marketer writing content daily','No time for manual writing']},no:{ar:['كاتب محتوى محترف'],en:['Professional content writer']}}, steps:[{ar:'اختر نوع المحتوى',en:'Choose content type',desc:{ar:'وصف منتج، إعلان، مقال.',en:'Product description, ad, article.'}},{ar:'أدخل معلومات المنتج',en:'Enter product info',desc:{ar:'الاسم والمميزات والجمهور.',en:'Name, features, audience.'}},{ar:'اضبط الأسلوب',en:'Adjust the tone',desc:{ar:'رسمي أو غير رسمي أو مقنع.',en:'Formal, casual, or persuasive.'}},{ar:'راجع وانشر',en:'Review and publish',desc:{ar:'تعديل بسيط وانشر مباشرة.',en:'Minor edit then publish directly.'}}], prices:[{name:{ar:'Creator',en:'Creator'},price:'$39',desc:{ar:'مستخدم واحد',en:'1 user'}},{name:{ar:'Pro',en:'Pro'},price:'$59',desc:{ar:'5 مستخدمين',en:'5 users'},popular:true},{name:{ar:'Business',en:'Business'},price:'تواصل',desc:{ar:'فرق كبيرة',en:'Large teams'}}], cta:{ar:'جرّب Jasper مجاناً',en:'Try Jasper Free'}, link:'YOUR_AFFILIATE_LINK_HERE' },
+
+    copyai: { name:'Copy.ai', categoryId:'writing', tag:{ar:'كتابة',en:'Writing'}, trial:{ar:'خطة مجانية دائمة',en:'Forever free plan'}, price:{ar:'مجاني / من $36',en:'Free / From $36'}, category:{ar:'كتابة المحتوى',en:'Content Writing'}, tagline:{ar:'أوصاف منتجات تبيع بدل ما تصف',en:'Product Descriptions That Sell Instead of Just Describe'}, intro:{ar:'Copy.ai متخصص في كتابة أوصاف المنتجات والإعلانات القصيرة بأسلوب مقنع يدفع الزبون للشراء.',en:'Copy.ai specializes in writing product descriptions and short ads in a persuasive style that pushes customers to buy.'}, problem:{ar:'أوصاف المنتجات الجافة والمملة لا تحرك مشاعر الزبون ولا تدفعه للشراء.',en:'Dry and boring product descriptions do not move customers emotionally or push them to buy.'}, solution:{ar:'Copy.ai يكتب أوصاف مقنعة تركز على الفائدة وليس المواصفات فقط.',en:'Copy.ai writes persuasive descriptions focused on benefits not just specs.'}, forWho:{yes:{ar:['من يريد أوصاف منتجات مقنعة','أصحاب متاجر Shopify وسلة وزد','المسوقون على السوشيال ميديا'],en:['Those wanting persuasive product descriptions','Shopify, Salla, and Zid store owners','Social media marketers']},no:{ar:['من يحتاج مقالات طويلة — Jasper أنسب'],en:['Those needing long articles — Jasper is better']}}, steps:[{ar:'اختر قالب الكتابة',en:'Choose writing template',desc:{ar:'أكثر من 90 قالب جاهز.',en:'Over 90 ready templates.'}},{ar:'أدخل اسم المنتج ومميزاته',en:'Enter product name and features',desc:{ar:'جملتين أو ثلاث تكفي.',en:'Two or three sentences are enough.'}},{ar:'الـ AI يولّد عدة خيارات',en:'AI generates multiple options',desc:{ar:'اختر الأنسب أو ادمج بينها.',en:'Choose the best or combine them.'}},{ar:'انسخ وانشر',en:'Copy and publish',desc:{ar:'جاهز في أقل من دقيقة.',en:'Ready in under a minute.'}}], prices:[{name:{ar:'مجاني',en:'Free'},price:'$0',desc:{ar:'2000 كلمة شهرياً',en:'2000 words/month'}},{name:{ar:'Pro',en:'Pro'},price:'$36',desc:{ar:'كلمات غير محدودة',en:'Unlimited words'},popular:true},{name:{ar:'Team',en:'Team'},price:'$186',desc:{ar:'5 مستخدمين',en:'5 users'}}], cta:{ar:'جرّب Copy.ai مجاناً',en:'Try Copy.ai Free'}, link:'YOUR_AFFILIATE_LINK_HERE' },
+
+    writesonic: { name:'Writesonic', categoryId:'writing', tag:{ar:'كتابة',en:'Writing'}, trial:{ar:'جرب مجاناً — لا يلزم بطاقة',en:'Try Free — No credit card'}, price:{ar:'مجاني / من $16',en:'Free / From $16'}, category:{ar:'كتابة المحتوى',en:'Content Writing'}, tagline:{ar:'محتوى SEO يجيب الزوار من Google تلقائياً',en:'SEO Content That Brings Visitors from Google Automatically'}, intro:{ar:'Writesonic يكتب مقالات وأوصاف منتجات محسّنة لمحركات البحث — تجيب زوار مجانيين من Google.',en:'Writesonic writes articles and product descriptions optimized for search engines — bringing free visitors from Google.'}, problem:{ar:'متجرك ما يظهر في Google لأن المحتوى مو محسّن لمحركات البحث.',en:'Your store does not appear on Google because the content is not optimized for search engines.'}, solution:{ar:'Writesonic يكتب محتوى SEO احترافي يرفع ترتيب متجرك في نتائج البحث.',en:'Writesonic writes professional SEO content that raises your store ranking in search results.'}, forWho:{yes:{ar:['من يريد زيارات مجانية من Google','أصحاب المتاجر اللي يريدون مدونة','المسوقون بالمحتوى'],en:['Those wanting free Google traffic','Store owners who want a blog','Content marketers']},no:{ar:['من يريد فقط أوصاف منتجات قصيرة'],en:['Those only needing short product descriptions']}}, steps:[{ar:'أدخل الكلمة المفتاحية',en:'Enter keyword',desc:{ar:'مثل "أفضل عطور نسائية".',en:'Like "best women\'s perfumes".'}},{ar:'اختر نوع المحتوى',en:'Choose content type',desc:{ar:'مقال، وصف، صفحة هبوط.',en:'Article, description, landing page.'}},{ar:'الـ AI يكتب المحتوى',en:'AI writes the content',desc:{ar:'محسّن لـ SEO من البداية.',en:'SEO-optimized from the start.'}},{ar:'انشر على متجرك',en:'Publish on your store',desc:{ar:'وانتظر الزوار المجانيين.',en:'And wait for free visitors.'}}], prices:[{name:{ar:'مجاني',en:'Free'},price:'$0',desc:{ar:'25 جيل شهرياً',en:'25 generations/month'}},{name:{ar:'Individual',en:'Individual'},price:'$16',desc:{ar:'كلمات غير محدودة',en:'Unlimited words'},popular:true},{name:{ar:'Team',en:'Team'},price:'$40',desc:{ar:'فريق + تعاون',en:'Team + collaboration'}}], cta:{ar:'جرّب Writesonic مجاناً',en:'Try Writesonic Free'}, link:'YOUR_AFFILIATE_LINK_HERE' },
+
+    tidio: { name:'Tidio', categoryId:'support', tag:{ar:'خدمة عملاء',en:'Support'}, trial:{ar:'خطة مجانية دائمة',en:'Forever free plan'}, price:{ar:'مجاني / من $29',en:'Free / From $29'}, category:{ar:'خدمة العملاء',en:'Customer Service'}, tagline:{ar:'رد على زبائنك 24/7 بدون ما تكون مستيقظاً',en:'Respond to Customers 24/7 Without Being Awake'}, intro:{ar:'Tidio شات بوت ذكي يرد على أسئلة زبائنك فوراً ويقلل طلبات الاسترجاع ويزيد مبيعاتك.',en:'Tidio is a smart chatbot that instantly answers customer questions, reduces returns, and increases sales.'}, problem:{ar:'زبائنك يسألون أسئلة متكررة وأنت مو متاح دايماً فيملّون ويتركون المتجر.',en:'Customers ask repeated questions and you are not always available so they leave your store.'}, solution:{ar:'Tidio يرد فوراً على كل سؤال ويوجّه الزبون لما يبحث عنه ويحول الزوار لمشترين.',en:'Tidio instantly responds to every question and guides customers to what they are looking for.'}, forWho:{yes:{ar:['صاحب متجر يستقبل أسئلة متكررة','من يريد تقليل معدل ترك العربة','ما عندك فريق دعم عملاء'],en:['Store owner receiving repeated questions','Someone wanting to reduce cart abandonment','No customer support team']},no:{ar:['متاجر تبيع منتجات لا تحتاج شرح'],en:['Stores selling self-explanatory products']}}, steps:[{ar:'ثبّت Tidio على متجرك',en:'Install Tidio on your store',desc:{ar:'يدعم Shopify وسلة وزد.',en:'Supports Shopify, Salla, and Zid.'}},{ar:'أعدّ الأسئلة الشائعة',en:'Set up common questions',desc:{ar:'أدخل الأسئلة المتكررة وإجاباتها.',en:'Enter repeated questions and answers.'}},{ar:'فعّل الردود التلقائية',en:'Enable auto-replies',desc:{ar:'البوت يرد فوراً على أي سؤال.',en:'Bot responds instantly to any question.'}},{ar:'راقب المحادثات',en:'Monitor conversations',desc:{ar:'تابع وحسّن الردود.',en:'Follow up and improve responses.'}}], prices:[{name:{ar:'مجاني',en:'Free'},price:'$0',desc:{ar:'50 محادثة شهرياً',en:'50 conversations/month'}},{name:{ar:'Starter',en:'Starter'},price:'$29',desc:{ar:'محادثات غير محدودة',en:'Unlimited conversations'},popular:true},{name:{ar:'Growth',en:'Growth'},price:'$59',desc:{ar:'AI متقدم + تحليلات',en:'Advanced AI + analytics'}}], cta:{ar:'جرّب Tidio مجاناً',en:'Try Tidio Free'}, link:'YOUR_AFFILIATE_LINK_HERE' },
+
+    gorgias: { name:'Gorgias', categoryId:'support', tag:{ar:'خدمة عملاء',en:'Support'}, trial:{ar:'7 أيام تجريبية مجاناً',en:'7-day free trial'}, price:{ar:'من $10',en:'From $10'}, category:{ar:'خدمة العملاء',en:'Customer Service'}, tagline:{ar:'مركز دعم عملاء كامل لمتجرك الإلكتروني',en:'Complete Customer Support Center for Your Online Store'}, intro:{ar:'Gorgias يجمع كل رسائل زبائنك من الإيميل والسوشيال ميديا في مكان واحد مع ردود تلقائية ذكية.',en:'Gorgias gathers all your customer messages from email and social media in one place with smart auto-replies.'}, problem:{ar:'رسائل زبائنك موزعة بين الإيميل والإنستقرام وتضيع منك.',en:'Customer messages are scattered between email and Instagram and you miss them.'}, solution:{ar:'Gorgias يجمع كل القنوات في مكان واحد مع ردود تلقائية توفر 30% من وقت خدمة العملاء.',en:'Gorgias gathers all channels in one place with auto-replies saving 30% of customer service time.'}, forWho:{yes:{ar:['متاجر تستقبل 100+ رسالة يومياً','من يريد دعم متعدد القنوات','المتاجر على Shopify'],en:['Stores receiving 100+ messages daily','Those wanting multi-channel support','Shopify stores']},no:{ar:['متاجر صغيرة بأقل من 10 رسائل يومياً'],en:['Small stores with fewer than 10 messages daily']}}, steps:[{ar:'وصّل قنوات التواصل',en:'Connect communication channels',desc:{ar:'إيميل، إنستقرام، واتساب.',en:'Email, Instagram, WhatsApp.'}},{ar:'أعدّ الردود التلقائية',en:'Set up auto-replies',desc:{ar:'لأشهر أسئلة الزبائن.',en:'For the most common customer questions.'}},{ar:'ربط بيانات الطلبات',en:'Link order data',desc:{ar:'يعرض بيانات الطلب مع كل رسالة.',en:'Shows order data with each message.'}},{ar:'رد من مكان واحد',en:'Reply from one place',desc:{ar:'على كل القنوات معاً.',en:'On all channels together.'}}], prices:[{name:{ar:'Starter',en:'Starter'},price:'$10',desc:{ar:'50 تذكرة شهرياً',en:'50 tickets/month'}},{name:{ar:'Basic',en:'Basic'},price:'$60',desc:{ar:'300 تذكرة شهرياً',en:'300 tickets/month'},popular:true},{name:{ar:'Pro',en:'Pro'},price:'$360',desc:{ar:'2000 تذكرة شهرياً',en:'2000 tickets/month'}}], cta:{ar:'جرّب Gorgias مجاناً',en:'Try Gorgias Free'}, link:'YOUR_AFFILIATE_LINK_HERE' },
+
+    freshdesk: { name:'Freshdesk', categoryId:'support', tag:{ar:'خدمة عملاء',en:'Support'}, trial:{ar:'خطة مجانية دائمة',en:'Forever free plan'}, price:{ar:'مجاني / من $15',en:'Free / From $15'}, category:{ar:'خدمة العملاء',en:'Customer Service'}, tagline:{ar:'نظام تذاكر دعم احترافي بسعر بسيط',en:'Professional Support Ticket System at a Simple Price'}, intro:{ar:'Freshdesk نظام دعم عملاء كامل يحول كل رسالة زبون لتذكرة منظمة ويضمن ما تنسى أي زبون.',en:'Freshdesk is a complete customer support system that turns every customer message into an organized ticket.'}, problem:{ar:'تنسى الرد على بعض زبائنك أو تتأخر مما يسبب تقييمات سلبية.',en:'You forget to reply to some customers or respond late causing negative reviews.'}, solution:{ar:'Freshdesk يحول كل رسالة لتذكرة ويذكّرك بالردود المعلقة ويتتبع رضا الزبائن.',en:'Freshdesk turns every message into a ticket and reminds you of pending replies.'}, forWho:{yes:{ar:['من يريد تنظيم دعم العملاء','متاجر لديها فريق دعم صغير','من يريد قياس رضا الزبائن'],en:['Those wanting to organize customer support','Stores with a small support team','Those wanting to measure customer satisfaction']},no:{ar:['من يريد شات بوت تلقائي فقط'],en:['Those only wanting an automatic chatbot']}}, steps:[{ar:'أنشئ حساباً مجانياً',en:'Create a free account',desc:{ar:'لا يلزم بطاقة ائتمان.',en:'No credit card required.'}},{ar:'وصّل الإيميل والسوشيال',en:'Connect email and social',desc:{ar:'كل الرسائل تصير تذاكر تلقائياً.',en:'All messages become tickets automatically.'}},{ar:'أعدّ الردود الجاهزة',en:'Set up canned replies',desc:{ar:'للأسئلة المتكررة.',en:'For repeated questions.'}},{ar:'تابع ورد',en:'Follow up and reply',desc:{ar:'من لوحة تحكم واحدة.',en:'From one dashboard.'}}], prices:[{name:{ar:'مجاني',en:'Free'},price:'$0',desc:{ar:'وكلاء غير محدودين',en:'Unlimited agents'}},{name:{ar:'Growth',en:'Growth'},price:'$15',desc:{ar:'ميزات متقدمة',en:'Advanced features'},popular:true},{name:{ar:'Pro',en:'Pro'},price:'$49',desc:{ar:'AI + تقارير متقدمة',en:'AI + advanced reports'}}], cta:{ar:'جرّب Freshdesk مجاناً',en:'Try Freshdesk Free'}, link:'YOUR_AFFILIATE_LINK_HERE' },
+
+    adcreative: { name:'AdCreative.ai', categoryId:'ads', tag:{ar:'إعلانات',en:'Ads'}, trial:{ar:'7 أيام تجريبية مجاناً',en:'7-day free trial'}, price:{ar:'من $21',en:'From $21'}, category:{ar:'الإعلانات',en:'Advertising'}, tagline:{ar:'إعلانات تبيع وأنت نايم',en:'Ads That Sell While You Sleep'}, intro:{ar:'أداة AI تصمم لك إعلانات احترافية جاهزة للنشر على كل المنصات بدون مصمم جرافيك.',en:'An AI tool that designs professional ads ready for all platforms without a graphic designer.'}, problem:{ar:'تصميم الإعلانات يأخذ وقتاً طويلاً وتكلفة مصمم عالية.',en:'Designing ads takes too long and costs too much.'}, solution:{ar:'الذكاء الاصطناعي يولّد عشرات التصاميم في ثوانٍ مُحسّنة لمعدلات تحويل عالية.',en:'AI generates dozens of designs in seconds optimized for high conversion rates.'}, forWho:{yes:{ar:['من يشغّل إعلانات على Meta أو TikTok','مسوّق يحتاج كميات كبيرة','ما عندك مصمم في فريقك'],en:['Those running ads on Meta or TikTok','Marketer needing large volumes','No designer on your team']},no:{ar:['مصمم جرافيك محترف'],en:['Professional graphic designer']}}, steps:[{ar:'أدخل اسم المنتج والبراند',en:'Enter product and brand name',desc:{ar:'بضع كلمات تكفي.',en:'A few words are enough.'}},{ar:'اختر منصة الإعلان',en:'Choose ad platform',desc:{ar:'Meta، TikTok، Google.',en:'Meta, TikTok, Google.'}},{ar:'اختر من التصاميم',en:'Select from designs',desc:{ar:'عشرات الخيارات.',en:'Dozens of options.'}},{ar:'انشر مباشرة',en:'Publish directly',desc:{ar:'جاهز بدون تعديل.',en:'Ready without editing.'}}], prices:[{name:{ar:'Starter',en:'Starter'},price:'$21',desc:{ar:'10 كريدت شهرياً',en:'10 credits/month'}},{name:{ar:'Professional',en:'Professional'},price:'$141',desc:{ar:'500 كريدت شهرياً',en:'500 credits/month'},popular:true},{name:{ar:'Scale',en:'Scale'},price:'$282',desc:{ar:'كريدت غير محدودة',en:'Unlimited credits'}}], cta:{ar:'جرّب AdCreative مجاناً',en:'Try AdCreative Free'}, link:'YOUR_AFFILIATE_LINK_HERE' },
+
+    pencil: { name:'Pencil', categoryId:'ads', tag:{ar:'إعلانات',en:'Ads'}, trial:{ar:'جرب مجاناً — لا يلزم بطاقة',en:'Try Free — No credit card'}, price:{ar:'مجاني / من $119',en:'Free / From $119'}, category:{ar:'الإعلانات',en:'Advertising'}, tagline:{ar:'إعلانات فيديو AI تضاعف عائد إعلاناتك',en:'AI Video Ads That Double Your Ad Returns'}, intro:{ar:'Pencil يولّد إعلانات فيديو احترافية لمنتجاتك بالذكاء الاصطناعي — تضاعف نسبة النقر وتخفض تكلفة الإعلان.',en:'Pencil generates professional video ads for your products using AI — doubling click rates and reducing ad costs.'}, problem:{ar:'إعلانات الفيديو تكلف آلاف الريالات للإنتاج وإعلانات الصور باتت أقل فاعلية.',en:'Video ads cost thousands to produce and image ads are less effective.'}, solution:{ar:'Pencil يولّد إعلانات فيديو احترافية في دقائق بتكلفة لا تصدق.',en:'Pencil generates professional video ads in minutes at an unbelievable cost.'}, forWho:{yes:{ar:['من يريد إعلانات فيديو لمتجره','المتاجر التي تنفق على Meta وTikTok','من يريد تحسين ROAS'],en:['Those wanting video ads for their store','Stores spending on Meta and TikTok','Those wanting to improve ROAS']},no:{ar:['من ميزانيته الإعلانية أقل من $500 شهرياً'],en:['Those with ad budget under $500/month']}}, steps:[{ar:'ارفع صور منتجاتك',en:'Upload product photos',desc:{ar:'أو أدخل رابط متجرك.',en:'Or enter your store link.'}},{ar:'اختر أسلوب الإعلان',en:'Choose ad style',desc:{ar:'مقارنة، قصة، عرض منتج.',en:'Comparison, story, product showcase.'}},{ar:'الـ AI يولّد الفيديو',en:'AI generates the video',desc:{ar:'مع صوت ونص وموسيقى.',en:'With voiceover, text, and music.'}},{ar:'انشر على المنصات',en:'Publish on platforms',desc:{ar:'مقاسات جاهزة لكل منصة.',en:'Sizes ready for every platform.'}}], prices:[{name:{ar:'مجاني',en:'Free'},price:'$0',desc:{ar:'3 إعلانات شهرياً',en:'3 ads/month'}},{name:{ar:'Growth',en:'Growth'},price:'$119',desc:{ar:'100 إعلان شهرياً',en:'100 ads/month'},popular:true},{name:{ar:'Scale',en:'Scale'},price:'$249',desc:{ar:'إعلانات غير محدودة',en:'Unlimited ads'}}], cta:{ar:'جرّب Pencil مجاناً',en:'Try Pencil Free'}, link:'YOUR_AFFILIATE_LINK_HERE' },
+
+    smartly: { name:'Smartly.io', categoryId:'ads', tag:{ar:'إعلانات',en:'Ads'}, trial:{ar:'طلب عرض مجاني',en:'Request free demo'}, price:{ar:'تواصل للسعر',en:'Contact for pricing'}, category:{ar:'الإعلانات',en:'Advertising'}, tagline:{ar:'أتمتة حملاتك الإعلانية بالكامل',en:'Fully Automate Your Ad Campaigns'}, intro:{ar:'Smartly.io يدير ويحسّن حملاتك الإعلانية على كل المنصات تلقائياً ويخفض تكلفة الإعلان بنسبة 30%.',en:'Smartly.io automatically manages and optimizes your ad campaigns on all platforms reducing ad costs by 30%.'}, problem:{ar:'إدارة حملات إعلانية على منصات متعددة تستغرق ساعات يومياً.',en:'Managing ad campaigns on multiple platforms takes hours daily.'}, solution:{ar:'Smartly يدير كل شيء تلقائياً — التحسين والاستهداف والتوزيع.',en:'Smartly manages everything automatically — optimization, targeting, distribution.'}, forWho:{yes:{ar:['متاجر تنفق +$5000 شهرياً على الإعلانات','فرق تسويق تريد أتمتة','متاجر كبيرة ومتوسطة'],en:['Stores spending $5000+/month on ads','Marketing teams wanting automation','Medium and large stores']},no:{ar:['متاجر صغيرة — AdCreative.ai أنسب وأوفر'],en:['Small stores — AdCreative.ai is better and cheaper']}}, steps:[{ar:'وصّل حسابات إعلاناتك',en:'Connect your ad accounts',desc:{ar:'Meta، Google، TikTok.',en:'Meta, Google, TikTok.'}},{ar:'حدد أهداف الحملة',en:'Set campaign goals',desc:{ar:'مبيعات، زيارات، تحويلات.',en:'Sales, visits, conversions.'}},{ar:'الـ AI يحسّن تلقائياً',en:'AI optimizes automatically',desc:{ar:'يوزع الميزانية على الأفضل أداءً.',en:'Distributes budget to top performers.'}},{ar:'راقب النتائج',en:'Monitor results',desc:{ar:'من لوحة تحكم موحدة.',en:'From a unified dashboard.'}}], prices:[{name:{ar:'Starter',en:'Starter'},price:'تواصل',desc:{ar:'للمتاجر الناشئة',en:'For growing stores'}},{name:{ar:'Growth',en:'Growth'},price:'تواصل',desc:{ar:'للمتاجر المتوسطة',en:'For medium stores'},popular:true},{name:{ar:'Enterprise',en:'Enterprise'},price:'تواصل',desc:{ar:'للمتاجر الكبيرة',en:'For large stores'}}], cta:{ar:'اطلب عرضاً مجانياً',en:'Request Free Demo'}, link:'YOUR_AFFILIATE_LINK_HERE' },
+
+    triplewhale: { name:'Triple Whale', categoryId:'analytics', tag:{ar:'تحليل',en:'Analytics'}, trial:{ar:'14 يوم تجريبية مجاناً',en:'14-day free trial'}, price:{ar:'من $129',en:'From $129'}, category:{ar:'التحليل والتسعير',en:'Analytics & Pricing'}, tagline:{ar:'اعرف بالضبط من أين تأتي مبيعاتك',en:'Know Exactly Where Your Sales Come From'}, intro:{ar:'Triple Whale يعطيك صورة كاملة عن أداء متجرك ومصادر مبيعاتك في لوحة تحكم واحدة بسيطة.',en:'Triple Whale gives you a complete picture of your store performance and sales sources in one simple dashboard.'}, problem:{ar:'ما تعرف أي إعلان أو قناة تسويقية تجيب أكثر مبيعات فتصرف على الخطأ.',en:'You do not know which ad or marketing channel brings the most sales so you spend on the wrong ones.'}, solution:{ar:'Triple Whale يتتبع كل زبون من أول ما شاف إعلانك لحين ما اشترى ويعطيك أرقام دقيقة.',en:'Triple Whale tracks every customer from when they first saw your ad until they purchased.'}, forWho:{yes:{ar:['متاجر تنفق على إعلانات متعددة','من يريد معرفة ROAS الحقيقي','متاجر Shopify المتقدمة'],en:['Stores spending on multiple ads','Those wanting to know real ROAS','Advanced Shopify stores']},no:{ar:['متاجر جديدة بأقل من 50 طلب شهرياً'],en:['New stores with fewer than 50 orders/month']}}, steps:[{ar:'وصّل متجرك وإعلاناتك',en:'Connect your store and ads',desc:{ar:'Shopify + Meta + Google.',en:'Shopify + Meta + Google.'}},{ar:'الـ AI يجمع البيانات',en:'AI gathers data',desc:{ar:'ويربط كل بيع بمصدره.',en:'And links each sale to its source.'}},{ar:'شوف لوحة التحكم',en:'View the dashboard',desc:{ar:'أرباح وتكاليف ومصادر.',en:'Simple profits, costs, and sources.'}},{ar:'اتخذ قرارات بناءً على بيانات',en:'Make data-driven decisions',desc:{ar:'وقف الخاسر وضاعف الرابح.',en:'Stop losers, double winners.'}}], prices:[{name:{ar:'Base',en:'Base'},price:'$129',desc:{ar:'حتى $1M مبيعات سنوية',en:'Up to $1M annual sales'}},{name:{ar:'Growth',en:'Growth'},price:'$249',desc:{ar:'حتى $5M مبيعات سنوية',en:'Up to $5M annual sales'},popular:true},{name:{ar:'Pro',en:'Pro'},price:'$499',desc:{ar:'مبيعات غير محدودة',en:'Unlimited sales'}}], cta:{ar:'جرّب Triple Whale مجاناً',en:'Try Triple Whale Free'}, link:'YOUR_AFFILIATE_LINK_HERE' },
+
+    intelligems: { name:'Intelligems', categoryId:'analytics', tag:{ar:'تسعير',en:'Pricing'}, trial:{ar:'14 يوم تجريبية مجاناً',en:'14-day free trial'}, price:{ar:'من $99',en:'From $99'}, category:{ar:'التحليل والتسعير',en:'Analytics & Pricing'}, tagline:{ar:'اكتشف السعر الأمثل لمنتجاتك بالبيانات',en:'Discover the Optimal Price for Your Products with Data'}, intro:{ar:'Intelligems يختبر أسعار مختلفة لمنتجاتك تلقائياً ويخبرك أي سعر يحقق أعلى أرباح.',en:'Intelligems automatically tests different prices for your products and tells you which price achieves the highest profits.'}, problem:{ar:'ما تعرف السعر الصح لمنتجاتك — لو رفعته تخسر مبيعات ولو خفضته تخسر هامش الربح.',en:'You do not know the right price — raise it and lose sales, lower it and lose profit margin.'}, solution:{ar:'Intelligems يعمل A/B testing للأسعار ويكتشف السعر اللي يحقق أعلى إيرادات.',en:'Intelligems runs A/B testing on prices and discovers the price that achieves the highest revenue.'}, forWho:{yes:{ar:['من يريد تحسين هامش الربح','متاجر Shopify المتقدمة','من لا يعرف السعر المثالي لمنتجاته'],en:['Those wanting to improve profit margin','Advanced Shopify stores','Those unsure of the optimal price']},no:{ar:['متاجر بأقل من 200 زيارة يومية'],en:['Stores with fewer than 200 daily visits']}}, steps:[{ar:'وصّل متجرك على Shopify',en:'Connect your Shopify store',desc:{ar:'التثبيت في أقل من 5 دقائق.',en:'Installation in under 5 minutes.'}},{ar:'اختر المنتجات للاختبار',en:'Select products to test',desc:{ar:'أو اختبر كل المتجر دفعة.',en:'Or test the entire store at once.'}},{ar:'حدد نطاق الأسعار',en:'Set price range',desc:{ar:'مثل $29 و$34 و$39.',en:'Like $29, $34, and $39.'}},{ar:'الـ AI يختبر ويحلل',en:'AI tests and analyzes',desc:{ar:'ويخبرك الفائز خلال أسابيع.',en:'And tells you the winner within weeks.'}}], prices:[{name:{ar:'Growth',en:'Growth'},price:'$99',desc:{ar:'حتى $500K مبيعات سنوية',en:'Up to $500K annual sales'}},{name:{ar:'Pro',en:'Pro'},price:'$199',desc:{ar:'حتى $2M مبيعات سنوية',en:'Up to $2M annual sales'},popular:true},{name:{ar:'Enterprise',en:'Enterprise'},price:'تواصل',desc:{ar:'مبيعات غير محدودة',en:'Unlimited sales'}}], cta:{ar:'جرّب Intelligems مجاناً',en:'Try Intelligems Free'}, link:'YOUR_AFFILIATE_LINK_HERE' },
+
+    glew: { name:'Glew.io', categoryId:'analytics', tag:{ar:'تحليل',en:'Analytics'}, trial:{ar:'14 يوم تجريبية مجاناً',en:'14-day free trial'}, price:{ar:'من $79',en:'From $79'}, category:{ar:'التحليل والتسعير',en:'Analytics & Pricing'}, tagline:{ar:'تقارير متجرك الذكية في ثوانٍ',en:'Your Store Smart Reports in Seconds'}, intro:{ar:'Glew يجمع بيانات متجرك من كل المنصات ويولّد تقارير ذكية تساعدك تفهم زبائنك وتزيد مبيعاتك.',en:'Glew gathers your store data from all platforms and generates smart reports helping you understand customers.'}, problem:{ar:'بياناتك موزعة بين Shopify وإعلانات Meta وGoogle Analytics ولا تعرف كيف تربطها.',en:'Your data is scattered between Shopify, Meta ads, and Google Analytics and you do not know how to connect them.'}, solution:{ar:'Glew يجمع كل البيانات تلقائياً ويعطيك تقارير واضحة عن أفضل منتجاتك وزبائنك.',en:'Glew automatically gathers all data and gives you clear reports about your best products and customers.'}, forWho:{yes:{ar:['من يريد فهم سلوك زبائنه','متاجر متعددة القنوات','من يريد تقارير تلقائية بدون Excel'],en:['Those wanting to understand customer behavior','Multi-channel stores','Those wanting automatic reports without Excel']},no:{ar:['متاجر جديدة جداً بأقل من 6 أشهر'],en:['Very new stores with less than 6 months']}}, steps:[{ar:'وصّل مصادر البيانات',en:'Connect data sources',desc:{ar:'Shopify، Meta، Google.',en:'Shopify, Meta, Google.'}},{ar:'الـ AI يجمع ويحلل',en:'AI gathers and analyzes',desc:{ar:'بياناتك التاريخية كاملة.',en:'Your complete historical data.'}},{ar:'شوف التقارير الجاهزة',en:'View ready reports',desc:{ar:'أفضل منتج وأفضل زبون.',en:'Best product and best customer.'}},{ar:'اتخذ قرارات أذكى',en:'Make smarter decisions',desc:{ar:'بناءً على بيانات حقيقية.',en:'Based on real data.'}}], prices:[{name:{ar:'Basic',en:'Basic'},price:'$79',desc:{ar:'تقارير أساسية',en:'Basic reports'}},{name:{ar:'Standard',en:'Standard'},price:'$149',desc:{ar:'تقارير متقدمة',en:'Advanced reports'},popular:true},{name:{ar:'Pro',en:'Pro'},price:'$299',desc:{ar:'تقارير مخصصة + API',en:'Custom reports + API'}}], cta:{ar:'جرّب Glew مجاناً',en:'Try Glew Free'}, link:'YOUR_AFFILIATE_LINK_HERE' }
+};
+
+function renderTools(filterCat) {
+    const grid = document.getElementById('tools-grid');
+    grid.innerHTML = '';
+    const l = currentLang;
+    Object.entries(tools).forEach(([id, t]) => {
+        if (filterCat && t.categoryId !== filterCat) return;
+        const card = document.createElement('div');
+        card.className = 'tool-card';
+        card.onclick = () => showDetail(id);
+        card.innerHTML = `
+            <span class="tool-tag">${t.tag[l]}</span>
+            <h3>${t.name}</h3>
+            <p>${t.intro[l]}</p>
+            <div class="free-trial-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                <span>${t.trial[l]}</span>
+            </div>
+            <div class="tool-footer">
+                <span class="tool-price">${t.price[l]}</span>
+                <button class="btn btn-primary" style="padding:8px 16px;font-size:.82rem;">${l === 'ar' ? 'التفاصيل' : 'Details'}</button>
+            </div>`;
+        grid.appendChild(card);
+    });
+}
+
+function filterTools(category) {
+    const catCards = document.querySelectorAll('.cat-card');
+    const title = document.getElementById('tools-title');
+    const l = currentLang;
+    if (activeCategory === category) {
+        activeCategory = null;
+        catCards.forEach(c => c.classList.remove('active'));
+        title.textContent = l === 'ar' ? 'أدوات مختارة لك' : 'Curated Tools For You';
+        renderTools(null);
+    } else {
+        activeCategory = category;
+        catCards.forEach(c => c.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+        const catNames = { photography:{ar:'تصوير المنتجات',en:'Product Photography'}, writing:{ar:'كتابة المحتوى',en:'Content Writing'}, support:{ar:'خدمة العملاء',en:'Customer Service'}, ads:{ar:'الإعلانات',en:'Advertising'}, analytics:{ar:'التحليل',en:'Analytics'} };
+        title.textContent = l === 'ar' ? `أدوات ${catNames[category].ar}` : `${catNames[category].en} Tools`;
+        renderTools(category);
+        document.getElementById('tools').scrollIntoView({behavior:'smooth'});
+    }
+}
+
+function showDetail(toolId) {
+    const t = tools[toolId];
+    const l = currentLang;
+    const stepsHTML = t.steps.map((s,i) => `<div class="step-card"><div class="step-num">0${i+1}</div><h4>${s[l]}</h4><p>${s.desc[l]}</p></div>`).join('');
+    const yesHTML = t.forWho.yes[l].map(item => `<div class="who-item yes"><div class="who-icon">✓</div><span>${item}</span></div>`).join('');
+    const noHTML = t.forWho.no[l].map(item => `<div class="who-item no"><div class="who-icon">✗</div><span>${item}</span></div>`).join('');
+    const pricesHTML = t.prices.map(p => `<div class="price-card ${p.popular?'popular':''}"> ${p.popular?`<div class="popular-badge">${l==='ar'?'الأكثر طلباً':'Most Popular'}</div>`:''} <h3>${p.name[l]||p.name}</h3><h2>${p.price}</h2><p>${p.desc[l]}</p></div>`).join('');
+    document.getElementById('detail-content').innerHTML = `
+        <span class="detail-category">${t.category[l]}</span>
+        <h1 class="detail-title">${t.name}</h1>
+        <p class="detail-tagline">${t.tagline[l]}</p>
+        <p class="detail-intro">${t.intro[l]}</p>
+        <h2 class="detail-section-title">${l==='ar'?'المشكلة والحل':'Problem & Solution'}</h2>
+        <div class="prob-sol-grid">
+            <div class="prob-box"><h3>${l==='ar'?'المشكلة ❌':'The Problem ❌'}</h3><p>${t.problem[l]}</p></div>
+            <div class="sol-box"><h3>${l==='ar'?'الحل ✅':'The Solution ✅'}</h3><p>${t.solution[l]}</p></div>
+        </div>
+        <h2 class="detail-section-title">${l==='ar'?'لمن هذي الأداة؟':'Who Is This Tool For?'}</h2>
+        <div class="for-who"><div class="who-list">${yesHTML}${noHTML}</div></div>
+        <h2 class="detail-section-title">${l==='ar'?'كيف تستخدمها؟':'How To Use It?'}</h2>
+        <div class="steps-grid">${stepsHTML}</div>
+        <h2 class="detail-section-title">${l==='ar'?'الأسعار':'Pricing'}</h2>
+        <div class="pricing">${pricesHTML}</div>
+        <div class="cta-box">
+            <h2>${l==='ar'?'جاهز تجرب؟':'Ready to Try?'}</h2>
+            <p>${l==='ar'?'ابدأ مجاناً وشوف الفرق بنفسك.':'Start for free and see the difference yourself.'}</p>
+            <a href="${t.link}" target="_blank" class="btn btn-primary btn-large">${t.cta[l]} ←</a>
+            <div class="cta-note">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                ${l==='ar'?'جرب مجاناً — لا يلزم بطاقة ائتمان':'Try Free — No credit card required'}
+            </div>
+            <div class="platform-badges" style="justify-content:center;margin-top:20px;">
+                <span class="platform-badges-label">${l==='ar'?'يتوافق مع:':'Works with:'}</span>
+                <span class="platform-badge">سلة</span>
+                <span class="platform-badge">زد</span>
+                <span class="platform-badge">Shopify</span>
+                <span class="platform-badge">WooCommerce</span>
+            </div>
+        </div>`;
+    document.getElementById('home-page').style.display = 'none';
+    document.getElementById('detail-page').style.display = 'block';
+    window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showHome() {
+    document.getElementById('home-page').style.display = 'block';
+    document.getElementById('detail-page').style.display = 'none';
+    window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function toggleTheme() {
+    isDark = !isDark;
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    const icon = document.getElementById('theme-icon');
+    icon.innerHTML = isDark
+        ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+        : '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+}
+
+function setLang(lang) {
+    currentLang = lang;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('btn-ar').classList.toggle('active', lang === 'ar');
+    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+    document.querySelectorAll('[data-ar]').forEach(el => { el.textContent = el.dataset[lang]; });
+    renderTools(activeCategory);
+}
+
+renderTools(null);
+</script>
+</body>
+</html>
